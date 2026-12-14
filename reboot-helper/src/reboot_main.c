@@ -71,6 +71,11 @@ static const char *MAINTENANCE_TRIGGERED_REASONS[] = {
     "AutoReboot.sh", "PwrMgr",
 };
 
+static const char *SYSTEM_FAILURES_REASONS[] = {
+    "runPodRecovery", "CardNotResponding", "dsMgrMain ", 
+	"IARMDaemonMain", "rmfStreamer", "runPod" ,
+};
+
 static void usage(FILE *out)
 {
     fprintf(out, "Usage: %s [options]\n", PROGRAM_NAME);
@@ -296,7 +301,7 @@ int main(int argc, char **argv)
     emit_t2_for_source(source, is_crash);
 
     // Categorization
-    const char *reboot_reason = "FIRMWARE_FAILURE";
+    const char *reboot_reason = "USER_TRIGGERED";
     if (check_string_value(APP_TRIGGERED_REASONS, sizeof(APP_TRIGGERED_REASONS)/sizeof(APP_TRIGGERED_REASONS[0]), source)) {
         reboot_reason = "APP_TRIGGERED";
         if (custom_reason && strcmp(custom_reason, "MAINTENANCE_REBOOT") == 0) {
@@ -306,8 +311,10 @@ int main(int argc, char **argv)
         reboot_reason = "OPS_TRIGGERED";
     } else if (check_string_value(MAINTENANCE_TRIGGERED_REASONS, sizeof(MAINTENANCE_TRIGGERED_REASONS)/sizeof(MAINTENANCE_TRIGGERED_REASONS[0]), source)) {
         reboot_reason = "MAINTENANCE_REBOOT";
-    } else {
-        reboot_reason = "FIRMWARE_FAILURE";
+     } else if (source != NULL && check_string_value(SYSTEM_FAILURES_REASONS, sizeof(SYSTEM_FAILURES_REASONS)/sizeof(SYSTEM_FAILURES_REASONS[0]), source)) {
+ 		reboot_reason = "SYSTEM_FAILURE";
+     }else {
+        reboot_reason = "USER_TRIGGERED";
     }
 
     // Log into rebootInfo.log in a similar format
